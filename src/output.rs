@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-use crate::scanner::PortResult;
+use portscanner::scanner::PortResult;
 
 #[derive(Serialize)]
 pub struct Report<'a> {

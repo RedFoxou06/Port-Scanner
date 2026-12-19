@@ -1,4 +1,4 @@
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::thread;
@@ -19,6 +19,14 @@ pub struct PortResult {
     pub port: u16,
     pub service: Option<&'static str>,
     pub banner: Option<String>,
+}
+
+pub fn resolve_host(host: &str) -> Result<SocketAddr, String> {
+    (host, 0)
+        .to_socket_addrs()
+        .map_err(|e| format!("Hôte invalide {}: {}", host, e))?
+        .next()
+        .ok_or_else(|| format!("Aucune adresse trouvée pour {}", host))
 }
 
 fn scan_port(addr: SocketAddr, timeout: Duration) -> Option<TcpStream> {
