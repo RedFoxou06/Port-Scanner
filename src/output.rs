@@ -16,7 +16,7 @@ pub fn print_text(report: &Report) {
 
     if !report.open.is_empty() {
         println!();
-        println!("{:<10}{:<14}{}", "PORT", "SERVICE", "BANNIERE");
+        println!("{:<10}{:<14}BANNIERE", "PORT", "SERVICE");
         for result in report.open {
             let line = format!(
                 "{:<10}{:<14}{}",
