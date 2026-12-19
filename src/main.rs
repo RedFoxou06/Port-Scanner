@@ -1,11 +1,6 @@
-mod banner;
 mod cli;
 mod output;
-mod ports;
-mod scanner;
-mod services;
 
-use std::net::{SocketAddr, ToSocketAddrs};
 use std::process;
 use std::time::{Duration, Instant};
 
@@ -13,19 +8,12 @@ use clap::Parser;
 
 use cli::Cli;
 use output::Report;
-use scanner::ScanConfig;
-
-fn resolve_host(host: &str) -> Result<SocketAddr, String> {
-    (host, 0)
-        .to_socket_addrs()
-        .map_err(|e| format!("Hôte invalide {}: {}", host, e))?
-        .next()
-        .ok_or_else(|| format!("Aucune adresse trouvée pour {}", host))
-}
+use portscanner::ports;
+use portscanner::scanner::{self, ScanConfig};
 
 fn run(cli: &Cli) -> Result<(), String> {
     let ports = ports::parse_ports(&cli.ports)?;
-    let addr = resolve_host(&cli.host)?;
+    let addr = scanner::resolve_host(&cli.host)?;
     let config = ScanConfig {
         threads: cli.threads as usize,
         timeout: Duration::from_millis(cli.timeout),

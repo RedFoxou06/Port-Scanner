@@ -1,4 +1,4 @@
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::thread;
@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::Serialize;
 
-use crate::{banner, services};
+use crate::{banner, host, services};
 
 pub struct ScanConfig {
     pub threads: usize,
@@ -19,6 +19,21 @@ pub struct PortResult {
     pub port: u16,
     pub service: Option<&'static str>,
     pub banner: Option<String>,
+}
+
+pub fn resolve_host(input: &str) -> Result<SocketAddr, String> {
+    let host = host::normalize_host(input)?;
+    let addrs: Vec<SocketAddr> = (host.as_str(), 0)
+        .to_socket_addrs()
+        .map_err(|_| format!("Impossible de résoudre {}", host))?
+        .collect();
+
+    addrs
+        .iter()
+        .find(|addr| addr.is_ipv4())
+        .or_else(|| addrs.first())
+        .copied()
+        .ok_or_else(|| format!("Aucune adresse trouvée pour {}", host))
 }
 
 fn scan_port(addr: SocketAddr, timeout: Duration) -> Option<TcpStream> {

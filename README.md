@@ -4,6 +4,7 @@ Scanner de ports TCP multithread écrit en Rust.
 
 ## Fonctionnalités
 
+- Cible : adresse IP, nom de domaine ou URL (`https://redfoxou.dev`)
 - Scan d'un port, d'une plage ou d'une liste de ports (`80`, `1-1024`, `22,80,8000-8100`)
 - Scan parallèle avec nombre de threads configurable
 - Délai d'attente configurable par port
@@ -32,6 +33,17 @@ cargo run --release -- 127.0.0.1
 cargo run --release -- 127.0.0.1 22,80,443 --banner
 cargo run --release -- scanme.nmap.org 1-1000 -t 500 -w 500 --json
 ```
+
+## Interface graphique
+
+Prérequis : Node.js et Rust.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` produit l'application installable.
 
 ## Tests
 
