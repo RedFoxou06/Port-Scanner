@@ -29,4 +29,7 @@ pub struct Cli {
         help = "Délai d'attente par port en millisecondes"
     )]
     pub timeout: u64,
+
+    #[arg(short, long, help = "Récupère la bannière des services ouverts")]
+    pub banner: bool,
 }

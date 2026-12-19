@@ -4,20 +4,22 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use crate::services;
+use crate::{banner, services};
 
 pub struct ScanConfig {
     pub threads: usize,
     pub timeout: Duration,
+    pub banner: bool,
 }
 
 pub struct PortResult {
     pub port: u16,
     pub service: Option<&'static str>,
+    pub banner: Option<String>,
 }
 
-fn scan_port(addr: SocketAddr, timeout: Duration) -> bool {
-    TcpStream::connect_timeout(&addr, timeout).is_ok()
+fn scan_port(addr: SocketAddr, timeout: Duration) -> Option<TcpStream> {
+    TcpStream::connect_timeout(&addr, timeout).ok()
 }
 
 pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<PortResult> {
@@ -38,10 +40,16 @@ pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<PortRes
                     };
                     let mut addr = addr;
                     addr.set_port(port);
-                    if scan_port(addr, config.timeout) {
+                    if let Some(mut stream) = scan_port(addr, config.timeout) {
+                        let banner = if config.banner {
+                            banner::grab(&mut stream, port, config.timeout)
+                        } else {
+                            None
+                        };
                         let _ = tx.send(PortResult {
                             port,
                             service: services::service_name(port),
+                            banner,
                         });
                     }
                 }

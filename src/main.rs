@@ -1,3 +1,4 @@
+mod banner;
 mod cli;
 mod ports;
 mod scanner;
@@ -26,14 +27,19 @@ fn run(cli: &Cli) -> Result<(), String> {
     let config = ScanConfig {
         threads: cli.threads as usize,
         timeout: Duration::from_millis(cli.timeout),
+        banner: cli.banner,
     };
 
     let open = scanner::scan(addr, &ports, &config);
 
     for result in &open {
         match result.service {
-            Some(service) => println!("{}:{} ouvert ({})", cli.host, result.port, service),
-            None => println!("{}:{} ouvert", cli.host, result.port),
+            Some(service) => print!("{}:{} ouvert ({})", cli.host, result.port, service),
+            None => print!("{}:{} ouvert", cli.host, result.port),
+        }
+        match &result.banner {
+            Some(banner) => println!(" - {}", banner),
+            None => println!(),
         }
     }
 
