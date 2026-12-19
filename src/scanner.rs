@@ -1,5 +1,5 @@
 use std::net::{SocketAddr, TcpStream};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -11,11 +11,10 @@ fn scan_port(addr: SocketAddr) -> bool {
     TcpStream::connect_timeout(&addr, TIMEOUT).is_ok()
 }
 
-pub fn scan(addr: SocketAddr, start: u16, end: u16) -> Vec<u16> {
-    let total = u32::from(end) - u32::from(start) + 1;
-    let workers = THREADS.min(total as usize);
+pub fn scan(addr: SocketAddr, ports: &[u16]) -> Vec<u16> {
+    let workers = THREADS.min(ports.len());
 
-    let next = AtomicU32::new(u32::from(start));
+    let next = AtomicUsize::new(0);
     let (tx, rx) = mpsc::channel();
 
     thread::scope(|s| {
@@ -24,11 +23,10 @@ pub fn scan(addr: SocketAddr, start: u16, end: u16) -> Vec<u16> {
             let next = &next;
             s.spawn(move || {
                 loop {
-                    let port = next.fetch_add(1, Ordering::Relaxed);
-                    if port > u32::from(end) {
+                    let index = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(&port) = ports.get(index) else {
                         break;
-                    }
-                    let port = port as u16;
+                    };
                     let mut addr = addr;
                     addr.set_port(port);
                     if scan_port(addr) {

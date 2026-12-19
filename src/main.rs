@@ -15,24 +15,23 @@ fn resolve_host(host: &str) -> Result<SocketAddr, String> {
 
 fn run(args: &[String]) -> Result<(), String> {
     let host = &args[1];
-    let (start, end) = ports::parse_ports(&args[2])?;
+    let ports = ports::parse_ports(&args[2])?;
     let addr = resolve_host(host)?;
 
-    let total = u32::from(end) - u32::from(start) + 1;
-    let open = scanner::scan(addr, start, end);
+    let open = scanner::scan(addr, &ports);
 
     for port in &open {
         println!("{}:{} ouvert", host, port);
     }
 
-    println!("{} port(s) ouvert(s) sur {}", open.len(), total);
+    println!("{} port(s) ouvert(s) sur {}", open.len(), ports.len());
     Ok(())
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 3 {
-        eprintln!("Usage: {} <ip|hote> <port|debut-fin>", args[0]);
+        eprintln!("Usage: {} <ip|hote> <ports>", args[0]);
         process::exit(1);
     }
 
