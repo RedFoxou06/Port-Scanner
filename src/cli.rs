@@ -3,7 +3,7 @@ use clap::Parser;
 #[derive(Parser)]
 #[command(name = "portscanner", version, about = "Scanner de ports TCP")]
 pub struct Cli {
-    #[arg(help = "Adresse IP ou nom d'hôte à scanner")]
+    #[arg(help = "Adresse IP, nom de domaine ou URL à scanner")]
     pub host: String,
 
     #[arg(

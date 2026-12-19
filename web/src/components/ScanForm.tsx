@@ -52,7 +52,7 @@ export default function ScanForm({ running, onSubmit }: Props) {
           type="text"
           value={host}
           onChange={(e) => setHost(e.target.value)}
-          placeholder="127.0.0.1 ou nom d'hôte"
+          placeholder="127.0.0.1, redfoxou.dev ou https://redfoxou.dev"
           autoComplete="off"
           spellCheck={false}
         />
