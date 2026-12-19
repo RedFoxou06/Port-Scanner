@@ -1,7 +1,12 @@
+import Header from "./components/Header";
+import { useTheme } from "./hooks/useTheme";
+
 export default function App() {
+  const { theme, toggle } = useTheme();
+
   return (
-    <main className="container">
-      <h1>Port Scanner</h1>
-    </main>
+    <div className="app">
+      <Header theme={theme} onToggleTheme={toggle} />
+    </div>
   );
 }
