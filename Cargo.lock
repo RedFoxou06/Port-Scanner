@@ -2207,6 +2207,7 @@ name = "portscanner-gui"
 version = "0.1.0"
 dependencies = [
  "portscanner",
+ "serde",
  "tauri",
  "tauri-build",
 ]
