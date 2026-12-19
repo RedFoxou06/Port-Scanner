@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::Serialize;
 
-use crate::{banner, services};
+use crate::{banner, host, services};
 
 pub struct ScanConfig {
     pub threads: usize,
@@ -21,8 +21,9 @@ pub struct PortResult {
     pub banner: Option<String>,
 }
 
-pub fn resolve_host(host: &str) -> Result<SocketAddr, String> {
-    (host, 0)
+pub fn resolve_host(input: &str) -> Result<SocketAddr, String> {
+    let host = host::normalize_host(input)?;
+    (host.as_str(), 0)
         .to_socket_addrs()
         .map_err(|e| format!("Hôte invalide {}: {}", host, e))?
         .next()
