@@ -4,16 +4,23 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use crate::services;
+
 pub struct ScanConfig {
     pub threads: usize,
     pub timeout: Duration,
+}
+
+pub struct PortResult {
+    pub port: u16,
+    pub service: Option<&'static str>,
 }
 
 fn scan_port(addr: SocketAddr, timeout: Duration) -> bool {
     TcpStream::connect_timeout(&addr, timeout).is_ok()
 }
 
-pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<u16> {
+pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<PortResult> {
     let workers = config.threads.min(ports.len());
 
     let next = AtomicUsize::new(0);
@@ -32,7 +39,10 @@ pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<u16> {
                     let mut addr = addr;
                     addr.set_port(port);
                     if scan_port(addr, config.timeout) {
-                        let _ = tx.send(port);
+                        let _ = tx.send(PortResult {
+                            port,
+                            service: services::service_name(port),
+                        });
                     }
                 }
             });
@@ -40,7 +50,7 @@ pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<u16> {
     });
     drop(tx);
 
-    let mut open: Vec<u16> = rx.iter().collect();
-    open.sort_unstable();
+    let mut open: Vec<PortResult> = rx.iter().collect();
+    open.sort_unstable_by_key(|r| r.port);
     open
 }

@@ -1,6 +1,7 @@
 mod cli;
 mod ports;
 mod scanner;
+mod services;
 
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::process;
@@ -29,8 +30,11 @@ fn run(cli: &Cli) -> Result<(), String> {
 
     let open = scanner::scan(addr, &ports, &config);
 
-    for port in &open {
-        println!("{}:{} ouvert", cli.host, port);
+    for result in &open {
+        match result.service {
+            Some(service) => println!("{}:{} ouvert ({})", cli.host, result.port, service),
+            None => println!("{}:{} ouvert", cli.host, result.port),
+        }
     }
 
     println!("{} port(s) ouvert(s) sur {}", open.len(), ports.len());
