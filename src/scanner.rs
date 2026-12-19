@@ -4,6 +4,8 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use serde::Serialize;
+
 use crate::{banner, services};
 
 pub struct ScanConfig {
@@ -12,6 +14,7 @@ pub struct ScanConfig {
     pub banner: bool,
 }
 
+#[derive(Serialize)]
 pub struct PortResult {
     pub port: u16,
     pub service: Option<&'static str>,

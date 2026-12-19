@@ -32,4 +32,7 @@ pub struct Cli {
 
     #[arg(short, long, help = "Récupère la bannière des services ouverts")]
     pub banner: bool,
+
+    #[arg(long, help = "Affiche le résultat au format JSON")]
+    pub json: bool,
 }

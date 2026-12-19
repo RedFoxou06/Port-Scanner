@@ -1,16 +1,18 @@
 mod banner;
 mod cli;
+mod output;
 mod ports;
 mod scanner;
 mod services;
 
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::process;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use clap::Parser;
 
 use cli::Cli;
+use output::Report;
 use scanner::ScanConfig;
 
 fn resolve_host(host: &str) -> Result<SocketAddr, String> {
@@ -30,21 +32,23 @@ fn run(cli: &Cli) -> Result<(), String> {
         banner: cli.banner,
     };
 
+    let started = Instant::now();
     let open = scanner::scan(addr, &ports, &config);
 
-    for result in &open {
-        match result.service {
-            Some(service) => print!("{}:{} ouvert ({})", cli.host, result.port, service),
-            None => print!("{}:{} ouvert", cli.host, result.port),
-        }
-        match &result.banner {
-            Some(banner) => println!(" - {}", banner),
-            None => println!(),
-        }
-    }
+    let report = Report {
+        host: &cli.host,
+        address: addr.ip().to_string(),
+        scanned: ports.len(),
+        duration_ms: started.elapsed().as_millis(),
+        open: &open,
+    };
 
-    println!("{} port(s) ouvert(s) sur {}", open.len(), ports.len());
-    Ok(())
+    if cli.json {
+        output::print_json(&report)
+    } else {
+        output::print_text(&report);
+        Ok(())
+    }
 }
 
 fn main() {
