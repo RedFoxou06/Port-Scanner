@@ -23,10 +23,16 @@ pub struct PortResult {
 
 pub fn resolve_host(input: &str) -> Result<SocketAddr, String> {
     let host = host::normalize_host(input)?;
-    (host.as_str(), 0)
+    let addrs: Vec<SocketAddr> = (host.as_str(), 0)
         .to_socket_addrs()
-        .map_err(|e| format!("Hôte invalide {}: {}", host, e))?
-        .next()
+        .map_err(|_| format!("Impossible de résoudre {}", host))?
+        .collect();
+
+    addrs
+        .iter()
+        .find(|addr| addr.is_ipv4())
+        .or_else(|| addrs.first())
+        .copied()
         .ok_or_else(|| format!("Aucune adresse trouvée pour {}", host))
 }
 
