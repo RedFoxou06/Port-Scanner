@@ -33,6 +33,17 @@ cargo run --release -- 127.0.0.1 22,80,443 --banner
 cargo run --release -- scanme.nmap.org 1-1000 -t 500 -w 500 --json
 ```
 
+## Interface graphique
+
+Prérequis : Node.js et Rust.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` produit l'application installable.
+
 ## Tests
 
 ```bash
