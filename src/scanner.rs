@@ -4,15 +4,17 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-const TIMEOUT: Duration = Duration::from_secs(1);
-const THREADS: usize = 200;
-
-fn scan_port(addr: SocketAddr) -> bool {
-    TcpStream::connect_timeout(&addr, TIMEOUT).is_ok()
+pub struct ScanConfig {
+    pub threads: usize,
+    pub timeout: Duration,
 }
 
-pub fn scan(addr: SocketAddr, ports: &[u16]) -> Vec<u16> {
-    let workers = THREADS.min(ports.len());
+fn scan_port(addr: SocketAddr, timeout: Duration) -> bool {
+    TcpStream::connect_timeout(&addr, timeout).is_ok()
+}
+
+pub fn scan(addr: SocketAddr, ports: &[u16], config: &ScanConfig) -> Vec<u16> {
+    let workers = config.threads.min(ports.len());
 
     let next = AtomicUsize::new(0);
     let (tx, rx) = mpsc::channel();
@@ -29,7 +31,7 @@ pub fn scan(addr: SocketAddr, ports: &[u16]) -> Vec<u16> {
                     };
                     let mut addr = addr;
                     addr.set_port(port);
-                    if scan_port(addr) {
+                    if scan_port(addr, config.timeout) {
                         let _ = tx.send(port);
                     }
                 }

@@ -1,9 +1,15 @@
+mod cli;
 mod ports;
 mod scanner;
 
-use std::env;
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::process;
+use std::time::Duration;
+
+use clap::Parser;
+
+use cli::Cli;
+use scanner::ScanConfig;
 
 fn resolve_host(host: &str) -> Result<SocketAddr, String> {
     (host, 0)
@@ -13,15 +19,18 @@ fn resolve_host(host: &str) -> Result<SocketAddr, String> {
         .ok_or_else(|| format!("Aucune adresse trouvée pour {}", host))
 }
 
-fn run(args: &[String]) -> Result<(), String> {
-    let host = &args[1];
-    let ports = ports::parse_ports(&args[2])?;
-    let addr = resolve_host(host)?;
+fn run(cli: &Cli) -> Result<(), String> {
+    let ports = ports::parse_ports(&cli.ports)?;
+    let addr = resolve_host(&cli.host)?;
+    let config = ScanConfig {
+        threads: cli.threads as usize,
+        timeout: Duration::from_millis(cli.timeout),
+    };
 
-    let open = scanner::scan(addr, &ports);
+    let open = scanner::scan(addr, &ports, &config);
 
     for port in &open {
-        println!("{}:{} ouvert", host, port);
+        println!("{}:{} ouvert", cli.host, port);
     }
 
     println!("{} port(s) ouvert(s) sur {}", open.len(), ports.len());
@@ -29,13 +38,9 @@ fn run(args: &[String]) -> Result<(), String> {
 }
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
-    if args.len() != 3 {
-        eprintln!("Usage: {} <ip|hote> <ports>", args[0]);
-        process::exit(1);
-    }
+    let cli = Cli::parse();
 
-    if let Err(e) = run(&args) {
+    if let Err(e) = run(&cli) {
         eprintln!("{}", e);
         process::exit(1);
     }
